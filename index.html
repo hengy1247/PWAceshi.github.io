@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <link rel="manifest" href="manifest.json">
+    <title>我的PWA示例</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+        h1 { font-size: 2.5em; }
+    </style>
+</head>
+<body>
+    <h1>欢迎来到我的PWA示例</h1>
+    <p>这是一个简单的渐进式网页应用。请点击下面的按钮加入主屏幕！</p>
+    <button id="install-button">安装应用</button>
+
+    <script>
+        let deferredPrompt;
+        const installButton = document.getElementById('install-button');
+
+        // 检测是否支持安装事件
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // 防止默认的安装提示
+            e.preventDefault();
+            // 存储事件以便稍后显示
+            deferredPrompt = e;
+            // 显示安装按钮
+            installButton.style.display = 'block';
+        });
+
+        installButton.addEventListener('click', () => {
+            installButton.style.display = 'none';
+            // 显示安装提示
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') {
+                    console.log('用户接受了安装');
+                } else {
+                    console.log('用户拒绝了安装');
+                }
+                deferredPrompt = null;
+            });
+        });
+    </script>
+    <script>
+        // 注册 Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(reg => {
+                        console.log('Service Worker注册成功:', reg);
+                    })
+                    .catch(err => {
+                        console.log('Service Worker注册失败:', err);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
